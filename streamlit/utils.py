@@ -6,7 +6,7 @@ from sqlalchemy import text
 
 from database import get_engine
 
-CHART_COLOR = "#2b6cb0"
+CHART_COLOR = "#f97316"
 
 
 @st.cache_resource

@@ -131,7 +131,7 @@ def show_customers(params):
                              title="Customer spending distribution (up to the 99th percentile)")
     histogram.update_xaxes(title="Total spending per customer (R$)")
     histogram.update_yaxes(title="Customers")
-    histogram.update_traces(marker_color="#2b6cb0")
+    histogram.update_traces(marker_color="#f97316")
     st.plotly_chart(histogram, width="stretch")
 
     st.subheader("Top 10 customers by spending")
@@ -168,7 +168,7 @@ def show_sellers_and_products(params):
     rating_chart = px.histogram(rated, x="average_review", nbins=20, title="Seller rating distribution")
     rating_chart.update_xaxes(title="Average review score of the seller's orders")
     rating_chart.update_yaxes(title="Number of sellers")
-    rating_chart.update_traces(marker_color="#2b6cb0")
+    rating_chart.update_traces(marker_color="#f97316")
     right.plotly_chart(rating_chart, width="stretch")
 
     st.subheader("Category performance")
@@ -192,7 +192,7 @@ def show_delivery(params):
     left, right = st.columns(2)
     result = run_query(queries.DELIVERY_RESULT, params)
     result_chart = px.pie(result, names="delivery_result", values="orders", title="On-time vs delayed orders",
-                         color="delivery_result", color_discrete_map={"On time": "#2b6cb0", "Delayed": "#dd6b20"})
+                         color="delivery_result", color_discrete_map={"On time": "#f97316", "Delayed": "#111111"})
     left.plotly_chart(result_chart, width="stretch")
 
     delay = run_query(queries.DELAY_VS_REVIEW, params)
