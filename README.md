@@ -19,7 +19,7 @@ statistically and present the results in a dashboard.
 - [x] Stage 3: Data cleaning
 - [x] Stage 4: MySQL database (SQLAlchemy) - schema and data loading
 - [x] Stage 5: SQL analysis
-- [ ] Stage 6: Feature engineering
+- [x] Stage 6: Feature engineering
 - [ ] Stage 7: Exploratory data analysis (EDA)
 - [ ] Stage 8: Statistical analysis (t-test, ANOVA, chi-square)
 - [ ] Stage 9: Streamlit dashboard
@@ -178,6 +178,23 @@ Revenue = price + freight of delivered orders; a real customer = `customer_uniqu
 - Only 2,997 of 96,096 customers (3%) ordered more than once. Credit card carries 78% of the money.
 - Lowest on-time delivery rates: Maranhao (80%), Ceara (85%), Bahia (86%).
 
+## Stage 6 - Feature engineering
+**What:** built the business features from the brief and saved them back to the database (`notebooks/05_feature_engineering.ipynb`).
+
+**How:** the tables are read from the database with SQL, then one small function per feature table builds it with Pandas:
+
+| Table | Features |
+|---|---|
+| `order_features` (99,441 rows) | total order value (price + freight), delivery days, delivery delay vs the estimated date, delayed flag, review score, main category (category of the most expensive item) |
+| `customer_features` (96,096 rows) | order count, total spending, average order value, repeat-customer flag, first / last purchase |
+| `seller_features` (3,095 rows) | seller revenue, seller order count, items sold, average item price, average review score |
+
+The tables are written back with `to_sql`, so the EDA, the statistical tests and the dashboard all use the same numbers.
+
+**Key results:**
+- Validation: delivered revenue R$15,419,773.75 and 2,997 repeat customers match the SQL results exactly.
+- Median delivery time is 10.2 days (mean 12.6, max 209.6); 8.1% of delivered orders arrived after the estimated date.
+
 # Setup and run
 
 ```bash
@@ -201,8 +218,8 @@ copy .env.example .env          # Mac/Linux: cp .env.example .env
 # 6. Run notebooks 01-03 (they create data/cleaned/), then create the tables and load the data
 python scripts/load_to_database.py
 
-# 7. Run the SQL analysis
-jupyter lab                     # open notebooks/04_sql_analysis.ipynb
+# 7. Run the analysis notebooks in order (04 SQL analysis, then 05 feature engineering)
+jupyter lab                     # open notebooks/04_sql_analysis.ipynb, then 05_feature_engineering.ipynb
 ```
 Make sure the MySQL server is running first. The loader prints `Using database: MySQL` when the connection works.
 
