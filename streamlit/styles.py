@@ -2,8 +2,8 @@
 
 Streamlit lets us inject CSS with st.markdown(..., unsafe_allow_html=True).
 The CSS only changes how things LOOK; it does not touch any data or logic.
-Fonts: "Cinzel" (royal capitals) for headings and "Cormorant Garamond" (elegant serif) for text,
-loaded from Google Fonts. If the fonts cannot load (no internet) the browser uses Georgia / serif.
+Font: "Oswald" (bold, modern, condensed) for everything, loaded from Google Fonts.
+If the font cannot load (no internet) the browser uses Arial / sans-serif.
 """
 import streamlit as st
 
@@ -12,15 +12,15 @@ GOLD = "#fbbf24"
 
 STYLE_SHEET = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap');
 
 /* ---------- Main page ---------- */
 html, body, [data-testid="stAppViewContainer"] {
-    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-family: 'Oswald', Arial, sans-serif;
     font-size: 18px;
 }
 h1, h2, h3 {
-    font-family: 'Cinzel', Georgia, serif !important;
+    font-family: 'Oswald', Arial, sans-serif !important;
     letter-spacing: 1.5px;
     color: #111111;
 }
@@ -36,19 +36,19 @@ h1 { border-bottom: 3px solid #f97316; padding-bottom: 6px; }
     box-shadow: 0 3px 10px rgba(249, 115, 22, 0.15);
 }
 [data-testid="stMetricLabel"] {
-    font-family: 'Cinzel', Georgia, serif;
+    font-family: 'Oswald', Arial, sans-serif;
     font-size: 13px;
     letter-spacing: 1.5px;
     text-transform: uppercase;
 }
-[data-testid="stMetricValue"] { font-family: 'Cinzel', Georgia, serif; color: #111111; }
+[data-testid="stMetricValue"] { font-family: 'Oswald', Arial, sans-serif; color: #111111; }
 
 /* ---------- Sidebar ---------- */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #000000 0%, #140b02 55%, #2b1404 100%);
     border-right: 3px solid #f97316;
 }
-[data-testid="stSidebar"] * { font-family: 'Cormorant Garamond', Georgia, serif; }
+[data-testid="stSidebar"] * { font-family: 'Oswald', Arial, sans-serif; }
 
 /* Brand block at the top of the sidebar */
 .brand-box {
@@ -58,7 +58,7 @@ h1 { border-bottom: 3px solid #f97316; padding-bottom: 6px; }
     border-bottom: 1px solid #f97316;
 }
 .brand-name {
-    font-family: 'Cinzel', Georgia, serif !important;
+    font-family: 'Oswald', Arial, sans-serif !important;
     font-size: 21px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -77,7 +77,7 @@ h1 { border-bottom: 3px solid #f97316; padding-bottom: 6px; }
 
 /* Section headings in the sidebar (Go to / Filters) */
 [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {
-    font-family: 'Cinzel', Georgia, serif !important;
+    font-family: 'Oswald', Arial, sans-serif !important;
     color: #fbbf24 !important;
     font-size: 17px;
     letter-spacing: 3px;
@@ -128,7 +128,7 @@ h1 { border-bottom: 3px solid #f97316; padding-bottom: 6px; }
 [data-testid="stSidebar"] [role="radiogroup"] label[data-selected="true"] p { color: #000000; font-weight: 700; }
 
 /* Footer notes */
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color: #d6d3d1; font-style: italic; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color: #d6d3d1; }
 </style>
 """
 
