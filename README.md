@@ -22,7 +22,7 @@ statistically and present the results in a dashboard.
 - [x] Stage 6: Feature engineering
 - [x] Stage 7: Exploratory data analysis (EDA)
 - [x] Stage 8: Statistical analysis (t-test, ANOVA, chi-square)
-- [ ] Stage 9: Streamlit dashboard
+- [x] Stage 9: Streamlit dashboard
 - [ ] Stage 10: Business insights, code guide and final README
 
 ## Dataset
@@ -53,6 +53,8 @@ python-dotenv (credentials), Streamlit (dashboard), Jupyter notebooks, Git / Git
 cart2insights/
 ├── .env.example
 ├── .gitignore
+├── .streamlit
+│   └── config.toml
 ├── README.md
 ├── data
 │   ├── cart2insights_local.db
@@ -64,14 +66,21 @@ cart2insights/
 │   ├── Cart2Insights _ Decoding E-Commerce Performance (1).pdf
 │   ├── data_dictionary.md
 │   ├── er_diagram.png
-│   └── images
-│       ├── eda_delay_vs_review.png
-│       ├── eda_delivery_by_state.png
-│       ├── eda_monthly_trend.png
-│       ├── eda_price_by_category.png
-│       ├── eda_review_scores.png
-│       ├── stats_anova_categories.png
-│       └── stats_chi_square.png
+│   ├── images
+│   │   ├── eda_delay_vs_review.png
+│   │   ├── eda_delivery_by_state.png
+│   │   ├── eda_monthly_trend.png
+│   │   ├── eda_price_by_category.png
+│   │   ├── eda_review_scores.png
+│   │   ├── stats_anova_categories.png
+│   │   └── stats_chi_square.png
+│   └── screenshots
+│       ├── 01_business_overview.png
+│       ├── 02_sales.png
+│       ├── 03_customers.png
+│       ├── 04_sellers_and_products.png
+│       ├── 05_delivery.png
+│       └── 06_customer_experience.png
 ├── notebooks
 │   ├── 01_data_understanding.ipynb
 │   ├── 02_data_quality_analysis.ipynb
@@ -94,7 +103,10 @@ cart2insights/
 │   ├── 07_aggregations.sql
 │   └── schema.sql
 └── streamlit
-    └── database.py
+    ├── app.py
+    ├── database.py
+    ├── queries.py
+    └── utils.py
 ```
 
 # Work done, stage by stage
@@ -240,6 +252,30 @@ trend (monthly orders/revenue, weekday, hour), correlation (Pearson and Spearman
 
 ![ANOVA categories](docs/images/stats_anova_categories.png)
 
+## Stage 9 - Streamlit dashboard
+**What:** an interactive dashboard connected to the database (`streamlit/app.py`, `queries.py`, `database.py`, `utils.py`).
+
+**How:**
+- `database.py` - connection (credentials from `.env`); `queries.py` - **all SQL** of the dashboard in one file; `utils.py` - cached query runner,
+  number formatting and chart helpers; `app.py` - sidebar + one small function per page.
+- Sidebar navigation with 6 pages: **Business Overview** (revenue, orders, customers, sellers, average order value, average review), **Sales**
+  (monthly trend, revenue by category, top products, sales by state), **Customers** (distribution, spending, repeat vs new, top customers),
+  **Sellers & Products** (top sellers, seller revenue, category performance, seller ratings), **Delivery** (delivery time, on-time vs delayed,
+  by state, delay vs review) and **Customer Experience** (review distribution, by category, rating vs delivery time).
+- Filters: purchase **date range**, **product category** and **customer state**. They are passed to the SQL as named parameters
+  (`:start_date`, `:category`, ...) - never pasted into the SQL text - and `(:category = 'All' OR ...)` switches a filter off.
+- `st.cache_resource` keeps one database engine; `st.cache_data` caches query results, so changing a filter re-runs only the queries that changed.
+- Open a page directly with a link such as `http://localhost:8501/?page=Delivery`.
+
+**Verification:** all six pages were tested with and without filters (no errors) and screenshots were taken from the running app.
+The screenshots below were captured while the app used the local SQLite copy of the database (the sidebar shows which database is in use); the numbers are identical.
+
+| | |
+|---|---|
+| ![Business Overview](docs/screenshots/01_business_overview.png) | ![Sales](docs/screenshots/02_sales.png) |
+| ![Customers](docs/screenshots/03_customers.png) | ![Sellers and Products](docs/screenshots/04_sellers_and_products.png) |
+| ![Delivery](docs/screenshots/05_delivery.png) | ![Customer Experience](docs/screenshots/06_customer_experience.png) |
+
 # Setup and run
 
 ```bash
@@ -263,8 +299,12 @@ copy .env.example .env          # Mac/Linux: cp .env.example .env
 # 6. Run notebooks 01-03 (they create data/cleaned/), then create the tables and load the data
 python scripts/load_to_database.py
 
-# 7. Run the analysis notebooks in order (04 to 07: SQL analysis, feature engineering, EDA, statistics)
-jupyter lab                     # open notebooks/04_sql_analysis.ipynb, 05_feature_engineering.ipynb, 06_eda.ipynb, 07_statistical_analysis.ipynb
+# 7. Run notebooks 04-07 (SQL analysis, feature engineering, EDA, statistics).
+#    Notebook 05 creates the feature tables the dashboard needs.
+jupyter lab
+
+# 8. Launch the dashboard
+streamlit run streamlit/app.py       # opens http://localhost:8501
 ```
 Make sure the MySQL server is running first. The loader prints `Using database: MySQL` when the connection works.
 
