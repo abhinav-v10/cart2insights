@@ -108,6 +108,7 @@ cart2insights/
     ├── app.py
     ├── database.py
     ├── queries.py
+    ├── styles.py
     └── utils.py
 ```
 
@@ -192,7 +193,7 @@ Files: `sql/schema.sql`, `streamlit/database.py`, `scripts/load_to_database.py`.
 - Safety net: if MySQL is unreachable (e.g. wrong password in `.env`), `get_engine()` prints a warning and uses a local SQLite file
   (`data/cart2insights_local.db`, git-ignored) with the *same* schema, so every later stage still runs. Fix `.env` and re-run the loader to switch to MySQL.
 
-**Key results:** all 9 tables load with foreign keys enforced and the row counts match the cleaned files
+**Key results:** verified on MySQL 9.2 - all 9 tables load with foreign keys enforced and the row counts match the cleaned files
 (customers 99,441 - orders 99,441 - order_items 112,650 - payments 103,881 - reviews 98,673 - products 32,951 - sellers 3,095 - geolocation 19,010 - categories 74).
 
 ## Stage 5 - SQL analysis
@@ -281,7 +282,7 @@ trend (monthly orders/revenue, weekday, hour), correlation (Pearson and Spearman
 - Open a page directly with a link such as `http://localhost:8501/?page=Delivery`.
 
 **Verification:** all six pages were tested with and without filters (no errors) and screenshots were taken from the running app.
-The screenshots below were captured while the app used the local SQLite copy of the database (the sidebar shows which database is in use); the numbers are identical.
+The screenshots below were captured from the running app connected to **MySQL** (the sidebar shows which database is in use).
 
 | | |
 |---|---|
