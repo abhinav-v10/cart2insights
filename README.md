@@ -21,7 +21,7 @@ statistically and present the results in a dashboard.
 - [x] Stage 5: SQL analysis
 - [x] Stage 6: Feature engineering
 - [x] Stage 7: Exploratory data analysis (EDA)
-- [ ] Stage 8: Statistical analysis (t-test, ANOVA, chi-square)
+- [x] Stage 8: Statistical analysis (t-test, ANOVA, chi-square)
 - [ ] Stage 9: Streamlit dashboard
 - [ ] Stage 10: Business insights, code guide and final README
 
@@ -69,7 +69,9 @@ cart2insights/
 │       ├── eda_delivery_by_state.png
 │       ├── eda_monthly_trend.png
 │       ├── eda_price_by_category.png
-│       └── eda_review_scores.png
+│       ├── eda_review_scores.png
+│       ├── stats_anova_categories.png
+│       └── stats_chi_square.png
 ├── notebooks
 │   ├── 01_data_understanding.ipynb
 │   ├── 02_data_quality_analysis.ipynb
@@ -221,6 +223,23 @@ trend (monthly orders/revenue, weekday, hour), correlation (Pearson and Spearman
 ![Monthly trend](docs/images/eda_monthly_trend.png)
 ![Delivery time by state](docs/images/eda_delivery_by_state.png)
 
+## Stage 8 - Statistical analysis
+**What:** three hypothesis tests, each following *hypothesis -> test choice -> assumption check -> p-value -> decision -> business insight*
+(`notebooks/07_statistical_analysis.ipynb`, significance level 0.05).
+
+| Test | Question | Assumption checks | Result |
+|---|---|---|---|
+| Independent t-test (Welch) | Do delayed orders get lower review scores? | independence, Shapiro-Wilk + CLT, Levene (unequal variances -> Welch), Mann-Whitney as a safety check | Reject H0, p < 0.001. Mean 2.56 (delayed) vs 4.29 (on time), Cohen's d = -1.21 (very large) |
+| One-way ANOVA | Does order value differ across categories (26 categories with 500+ orders)? | skewed -> log transform, Levene, Kruskal-Wallis as a safety check | Reject H0, F = 386.5, p < 0.001, eta-squared = 0.098 (medium) |
+| Chi-square | Is payment method linked to order status? | one row per order, rare statuses merged, all expected counts >= 5 | Reject H0, chi2 = 262.8, p < 0.001, but Cramer's V = 0.03 (negligible); voucher orders cancel more (2.8% vs ~0.5%) |
+
+**Key results / business meaning:**
+- Late delivery costs about 1.7 review points - the single clearest, strongest effect in the project.
+- Category matters for spend (office furniture, watches, musical instruments are high-ticket; electronics and telephony are cheap) but explains only ~10% of the variation.
+- Statistically significant is not the same as important: the payment-vs-status link is real but tiny, so effect sizes are reported next to every p-value.
+
+![ANOVA categories](docs/images/stats_anova_categories.png)
+
 # Setup and run
 
 ```bash
@@ -244,8 +263,8 @@ copy .env.example .env          # Mac/Linux: cp .env.example .env
 # 6. Run notebooks 01-03 (they create data/cleaned/), then create the tables and load the data
 python scripts/load_to_database.py
 
-# 7. Run the analysis notebooks in order (04 to 06: SQL analysis, feature engineering, EDA)
-jupyter lab                     # open notebooks/04_sql_analysis.ipynb, 05_feature_engineering.ipynb, 06_eda.ipynb
+# 7. Run the analysis notebooks in order (04 to 07: SQL analysis, feature engineering, EDA, statistics)
+jupyter lab                     # open notebooks/04_sql_analysis.ipynb, 05_feature_engineering.ipynb, 06_eda.ipynb, 07_statistical_analysis.ipynb
 ```
 Make sure the MySQL server is running first. The loader prints `Using database: MySQL` when the connection works.
 
