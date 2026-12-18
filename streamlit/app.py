@@ -10,6 +10,7 @@ import plotly.express as px
 import streamlit as st
 
 import queries
+from styles import apply_styles, show_brand
 from database import database_name
 from utils import (bar_chart, format_money, format_number, get_cached_engine, line_chart,
                    make_filter_params, run_query, short_id, show_empty_message)
@@ -22,7 +23,7 @@ PAGES = ["Business Overview", "Sales", "Customers", "Sellers & Products", "Deliv
 # ------------------------------------------------------------------ sidebar
 def build_sidebar():
     """Draw the sidebar (page menu + filters) and return (page name, filter parameters)."""
-    st.sidebar.title("Cart2Insights")
+    show_brand()
 
     # Optional: open a page directly with a link such as  ...?page=Delivery
     requested_page = st.query_params.get("page", PAGES[0])
@@ -236,6 +237,7 @@ def show_customer_experience(params):
 # ------------------------------------------------------------------ main
 def main():
     """Build the sidebar, then show the page the user selected."""
+    apply_styles()
     page, params = build_sidebar()
     page_functions = {
         "Business Overview": show_business_overview,
