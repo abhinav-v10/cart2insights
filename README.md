@@ -23,7 +23,7 @@ statistically and present the results in a dashboard.
 - [x] Stage 7: Exploratory data analysis (EDA)
 - [x] Stage 8: Statistical analysis (t-test, ANOVA, chi-square)
 - [x] Stage 9: Streamlit dashboard
-- [ ] Stage 10: Business insights, code guide and final README
+- [x] Stage 10: Business insights, code guide and final README
 
 ## Dataset
 Olist Brazilian e-commerce dataset - 9 related CSV tables (about 100k orders, Sep 2016 - Oct 2018).
@@ -47,7 +47,7 @@ Full column descriptions: [docs/data_dictionary.md](docs/data_dictionary.md).
 Python 3.12, Pandas, NumPy, SciPy (statistics), Matplotlib / Seaborn / Plotly (charts), MySQL 9 with SQLAlchemy + PyMySQL,
 python-dotenv (credentials), Streamlit (dashboard), Jupyter notebooks, Git / GitHub.
 
-## Folder structure (current)
+## Folder structure
 
 ```
 cart2insights/
@@ -63,6 +63,7 @@ cart2insights/
 │   └── raw
 │           (CSV files - not pushed to GitHub)
 ├── docs
+│   ├── CODE_GUIDE.md
 │   ├── Cart2Insights _ Decoding E-Commerce Performance (1).pdf
 │   ├── data_dictionary.md
 │   ├── er_diagram.png
@@ -74,6 +75,7 @@ cart2insights/
 │   │   ├── eda_review_scores.png
 │   │   ├── stats_anova_categories.png
 │   │   └── stats_chi_square.png
+│   ├── insights.md
 │   └── screenshots
 │       ├── 01_business_overview.png
 │       ├── 02_sales.png
@@ -108,6 +110,17 @@ cart2insights/
     ├── queries.py
     └── utils.py
 ```
+
+## Methodology
+1. **Understand** the 9 tables, their keys and relationships (ER diagram, data dictionary).
+2. **Audit** data quality: missing values, duplicates, types, invalid values, outliers, key uniqueness.
+3. **Clean** with Pandas: one function per table, every decision explained, validated with `assert` checks.
+4. **Store** in MySQL through SQLAlchemy with primary and foreign keys; verify row counts.
+5. **Analyse with SQL**: 31 queries covering WHERE, GROUP BY/HAVING, joins, subqueries, CTEs, window functions, aggregations.
+6. **Engineer features** (order, customer, seller) and save them back to the database.
+7. **Explore** with EDA (univariate, bivariate, multivariate, trend, correlation, distribution) using data pulled from SQL.
+8. **Test** hypotheses statistically (hypothesis -> test -> assumptions -> p-value -> decision -> insight).
+9. **Present** everything in a Streamlit dashboard and turn the findings into recommendations.
 
 # Work done, stage by stage
 
@@ -276,6 +289,11 @@ The screenshots below were captured while the app used the local SQLite copy of 
 | ![Customers](docs/screenshots/03_customers.png) | ![Sellers and Products](docs/screenshots/04_sellers_and_products.png) |
 | ![Delivery](docs/screenshots/05_delivery.png) | ![Customer Experience](docs/screenshots/06_customer_experience.png) |
 
+## Stage 10 - Business insights, code guide and final README
+**What:** [docs/insights.md](docs/insights.md) - 10 findings, each as Observation -> Interpretation -> Business Impact, plus 9 actionable recommendations;
+[docs/CODE_GUIDE.md](docs/CODE_GUIDE.md) - what every notebook/script does, the data flow and the 15 most likely viva questions with answers;
+and this README. All notebooks were re-run top to bottom and all six dashboard pages were tested before the final push.
+
 # Setup and run
 
 ```bash
@@ -296,18 +314,59 @@ pip install -r requirements.txt
 # 5. Create your credentials file and put YOUR MySQL details in it (never commit .env)
 copy .env.example .env          # Mac/Linux: cp .env.example .env
 
-# 6. Run notebooks 01-03 (they create data/cleaned/), then create the tables and load the data
+# 6. Run notebooks 01-03 (they read data/raw and create data/cleaned)
+jupyter lab                     # or: jupyter nbconvert --to notebook --execute --inplace notebooks/0X_name.ipynb
+
+# 7. Create the MySQL tables and load the cleaned data (MySQL server must be running)
 python scripts/load_to_database.py
 
-# 7. Run notebooks 04-07 (SQL analysis, feature engineering, EDA, statistics).
-#    Notebook 05 creates the feature tables the dashboard needs.
-jupyter lab
+# 8. Run notebooks 04-07 (SQL analysis, feature engineering, EDA, statistics).
+#    Notebook 05 creates the three feature tables that the dashboard needs.
 
-# 8. Launch the dashboard
+# 9. Launch the dashboard
 streamlit run streamlit/app.py       # opens http://localhost:8501
 ```
-Make sure the MySQL server is running first. The loader prints `Using database: MySQL` when the connection works.
+- The loader prints `Using database: MySQL` when the login works. If MySQL cannot be reached it prints a warning and uses a local
+  SQLite file instead (so you can still see the results) - fix `DB_USER` / `DB_PASSWORD` in `.env` and re-run the loader to use MySQL.
+- Open a dashboard page directly with `http://localhost:8501/?page=Delivery`.
 
+
+# Key findings
+(Full detail with interpretation and business impact: [docs/insights.md](docs/insights.md).)
+
+1. **Late delivery is the biggest driver of unhappy customers.** Delayed orders (8.1%) score **2.56** vs **4.29** for on-time orders
+   (t-test p < 0.001, Cohen's d = -1.21) and make up about a third of all 1-2 star reviews.
+2. **Location matters.** São Paulo orders arrive in ~7 days (94% on time); Pará, Maranhão and Ceará wait 18-21 days (Maranhão only 80% on time).
+3. **Sales grew fast.** Black Friday 2017 was the peak (about R$1.15M, +54% vs October) and volume stayed high afterwards.
+   About 96.5k delivered orders gave ~R$15.4M revenue, average order value R$160, average review 4.1.
+4. **Almost no repeat business.** Only 3.1% of customers ordered more than once.
+5. **Concentration.** The top 10 categories hold ~62% of revenue; the top 10% of sellers hold ~67%; São Paulo has ~42% of orders.
+6. **Category affects spending** (ANOVA p < 0.001, eta-squared 0.098) and **payment method is only weakly linked to order status**
+   (chi-square p < 0.001 but Cramer's V = 0.03; voucher orders are cancelled more often).
+
+![Delay vs review score](docs/images/eda_delay_vs_review.png)
+
+# Recommendations
+1. Make delivery estimates realistic in slow regions and warn customers proactively about late orders.
+2. Monitor on-time delivery by state and carrier (Delivery page of the dashboard) and set service-level targets.
+3. Add regional fulfilment/carrier partners for the north-east (MA, CE, BA, PA).
+4. Plan capacity (carriers, seller stock) for Black Friday.
+5. Launch a loyalty / re-engagement programme to lift the 3% repeat rate.
+6. Support top sellers; put low-rated high-volume sellers on an improvement plan.
+7. Improve packaging, delivery promises and listing data in weak categories (office furniture, unknown category).
+8. Keep instalments for high-ticket items; audit the voucher cancellation process.
+9. Add basket-building offers (bundles, free-shipping thresholds) for the 89% of single-item orders.
+
+# Future improvements
+- Customer segmentation (RFM + clustering) and a customer lifetime value estimate.
+- A machine-learning model that predicts delivery delay or a bad review before it happens.
+- Review text analysis (Portuguese NLP) to find the reasons behind 1-star reviews.
+- Sales forecasting (time series) for capacity planning.
+- Map visualisations (state/city level) and seller scorecards in the dashboard.
+- Automated tests and a scheduled pipeline (e.g. cron / Airflow) that refreshes the database; deploy the dashboard (Streamlit Community Cloud or Docker).
+
+# Demo
+Add your screen recording / presentation link here after recording it.
 
 ## Author
 **Abhinav V**
