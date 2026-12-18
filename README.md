@@ -17,7 +17,7 @@ statistically and present the results in a dashboard.
 - [x] Stage 1: Data understanding, data dictionary and ER diagram
 - [x] Stage 2: Data quality analysis
 - [x] Stage 3: Data cleaning
-- [ ] Stage 4: MySQL database (SQLAlchemy) - schema and data loading
+- [x] Stage 4: MySQL database (SQLAlchemy) - schema and data loading
 - [ ] Stage 5: SQL analysis
 - [ ] Stage 6: Feature engineering
 - [ ] Stage 7: Exploratory data analysis (EDA)
@@ -55,6 +55,7 @@ cart2insights/
 ├── .gitignore
 ├── README.md
 ├── data
+│   ├── cart2insights_local.db
 │   ├── cleaned
 │   │       (CSV files - not pushed to GitHub)
 │   └── raw
@@ -73,8 +74,12 @@ cart2insights/
 │   └── 07_statistical_analysis.ipynb
 ├── reports
 ├── requirements.txt
+├── scripts
+│   └── load_to_database.py
 ├── sql
+│   └── schema.sql
 └── streamlit
+    └── database.py
 ```
 
 # Work done, stage by stage
@@ -134,6 +139,22 @@ A validation cell re-checks primary-key uniqueness, foreign-key orphans and impo
 **Key results:** orders 99,441 (unchanged), payments 103,886 -> 103,881, reviews 99,224 -> 98,673 (one per order),
 geolocation 1,000,163 -> 19,010 zip rows. All primary keys unique and all foreign keys intact, so the data loads into MySQL with constraints.
 
+## Stage 4 - MySQL database (SQLAlchemy): schema and data loading
+**What:** created the database tables from the ER diagram with primary/foreign key constraints and loaded the cleaned data.
+Files: `sql/schema.sql`, `streamlit/database.py`, `scripts/load_to_database.py`.
+
+**How:**
+- `sql/schema.sql` has one `CREATE TABLE` per table (parents first) with PKs, FKs and `NOT NULL` rules.
+- `database.py` reads `DB_HOST / DB_PORT / DB_USER / DB_PASSWORD / DB_NAME` from `.env` with python-dotenv (never hardcoded),
+  creates the database if needed and returns a SQLAlchemy engine (`mysql+pymysql://`).
+- `load_to_database.py` runs the schema, loads the 9 cleaned CSVs in parent-to-child order with `DataFrame.to_sql`,
+  then compares the row count of every table with its CSV and stops if anything differs.
+- Safety net: if MySQL is unreachable (e.g. wrong password in `.env`), `get_engine()` prints a warning and uses a local SQLite file
+  (`data/cart2insights_local.db`, git-ignored) with the *same* schema, so every later stage still runs. Fix `.env` and re-run the loader to switch to MySQL.
+
+**Key results:** all 9 tables load with foreign keys enforced and the row counts match the cleaned files
+(customers 99,441 - orders 99,441 - order_items 112,650 - payments 103,881 - reviews 98,673 - products 32,951 - sellers 3,095 - geolocation 19,010 - categories 74).
+
 # Setup and run
 
 ```bash
@@ -151,10 +172,13 @@ pip install -r requirements.txt
 # 4. Put the 9 raw CSV files in data/raw/
 ```
 ```bash
-# 5. Run the notebooks in order (they read data/raw and write data/cleaned)
-jupyter lab
-# notebooks/01_data_understanding.ipynb  ->  02_data_quality_analysis.ipynb  ->  03_data_cleaning.ipynb
+# 5. Create your credentials file and put YOUR MySQL details in it (never commit .env)
+copy .env.example .env          # Mac/Linux: cp .env.example .env
+
+# 6. Run notebooks 01-03 (they create data/cleaned/), then create the tables and load the data
+python scripts/load_to_database.py
 ```
+Make sure the MySQL server is running first. The script prints `Using database: MySQL` when the connection works.
 
 
 ## Author
