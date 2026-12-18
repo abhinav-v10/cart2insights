@@ -20,7 +20,7 @@ statistically and present the results in a dashboard.
 - [x] Stage 4: MySQL database (SQLAlchemy) - schema and data loading
 - [x] Stage 5: SQL analysis
 - [x] Stage 6: Feature engineering
-- [ ] Stage 7: Exploratory data analysis (EDA)
+- [x] Stage 7: Exploratory data analysis (EDA)
 - [ ] Stage 8: Statistical analysis (t-test, ANOVA, chi-square)
 - [ ] Stage 9: Streamlit dashboard
 - [ ] Stage 10: Business insights, code guide and final README
@@ -63,7 +63,13 @@ cart2insights/
 ├── docs
 │   ├── Cart2Insights _ Decoding E-Commerce Performance (1).pdf
 │   ├── data_dictionary.md
-│   └── er_diagram.png
+│   ├── er_diagram.png
+│   └── images
+│       ├── eda_delay_vs_review.png
+│       ├── eda_delivery_by_state.png
+│       ├── eda_monthly_trend.png
+│       ├── eda_price_by_category.png
+│       └── eda_review_scores.png
 ├── notebooks
 │   ├── 01_data_understanding.ipynb
 │   ├── 02_data_quality_analysis.ipynb
@@ -195,6 +201,26 @@ The tables are written back with `to_sql`, so the EDA, the statistical tests and
 - Validation: delivered revenue R$15,419,773.75 and 2,997 repeat customers match the SQL results exactly.
 - Median delivery time is 10.2 days (mean 12.6, max 209.6); 8.1% of delivered orders arrived after the estimated date.
 
+## Stage 7 - Exploratory data analysis (EDA)
+**What:** charts and insights from data pulled **from SQL** (`notebooks/06_eda.ipynb`, saved charts in `docs/images/`).
+
+**How:** three SQL queries (order features, an item-level join, payments + status) are loaded into Pandas. A small `label_chart()`
+helper gives every chart a title and axis labels. Sections: univariate (status, payment, review score, top categories/states),
+bivariate (delay vs review, value vs freight, delivery time by state), multivariate (state x delivery result heatmap, state bubble chart),
+trend (monthly orders/revenue, weekday, hour), correlation (Pearson and Spearman heatmaps) and distribution (raw vs log, skewness, price boxplots).
+
+**Key results:**
+- 97% of orders are delivered; credit card is ~74% of payments; satisfaction is polarised (57.8% five-star, 11.5% one-star).
+- Delayed orders average 2.56 review score vs 4.29 on time; the score falls from 4.4 (0-7 days) to about 2.3 (30+ days).
+- Review score correlates most with delivery days (-0.33) and delay (-0.27), but hardly with order value (-0.04).
+- SP receives orders in ~7 days (median); Para, Maranhao and Ceara wait 18-21 days.
+- November 2017 (Black Friday) is the revenue peak; 2018 volume then stays at 6,000-7,000 delivered orders per month.
+- Order value is strongly right-skewed (skewness ~9, mean R$160 vs median R$105): use medians or log scales.
+
+![Delay vs review score](docs/images/eda_delay_vs_review.png)
+![Monthly trend](docs/images/eda_monthly_trend.png)
+![Delivery time by state](docs/images/eda_delivery_by_state.png)
+
 # Setup and run
 
 ```bash
@@ -218,8 +244,8 @@ copy .env.example .env          # Mac/Linux: cp .env.example .env
 # 6. Run notebooks 01-03 (they create data/cleaned/), then create the tables and load the data
 python scripts/load_to_database.py
 
-# 7. Run the analysis notebooks in order (04 SQL analysis, then 05 feature engineering)
-jupyter lab                     # open notebooks/04_sql_analysis.ipynb, then 05_feature_engineering.ipynb
+# 7. Run the analysis notebooks in order (04 to 06: SQL analysis, feature engineering, EDA)
+jupyter lab                     # open notebooks/04_sql_analysis.ipynb, 05_feature_engineering.ipynb, 06_eda.ipynb
 ```
 Make sure the MySQL server is running first. The loader prints `Using database: MySQL` when the connection works.
 
