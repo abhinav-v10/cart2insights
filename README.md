@@ -18,7 +18,7 @@ statistically and present the results in a dashboard.
 - [x] Stage 2: Data quality analysis
 - [x] Stage 3: Data cleaning
 - [x] Stage 4: MySQL database (SQLAlchemy) - schema and data loading
-- [ ] Stage 5: SQL analysis
+- [x] Stage 5: SQL analysis
 - [ ] Stage 6: Feature engineering
 - [ ] Stage 7: Exploratory data analysis (EDA)
 - [ ] Stage 8: Statistical analysis (t-test, ANOVA, chi-square)
@@ -77,6 +77,13 @@ cart2insights/
 ├── scripts
 │   └── load_to_database.py
 ├── sql
+│   ├── 01_select_where_orderby.sql
+│   ├── 02_group_by_having.sql
+│   ├── 03_joins.sql
+│   ├── 04_subqueries.sql
+│   ├── 05_ctes.sql
+│   ├── 06_window_functions.sql
+│   ├── 07_aggregations.sql
 │   └── schema.sql
 └── streamlit
     └── database.py
@@ -155,6 +162,22 @@ Files: `sql/schema.sql`, `streamlit/database.py`, `scripts/load_to_database.py`.
 **Key results:** all 9 tables load with foreign keys enforced and the row counts match the cleaned files
 (customers 99,441 - orders 99,441 - order_items 112,650 - payments 103,881 - reviews 98,673 - products 32,951 - sellers 3,095 - geolocation 19,010 - categories 74).
 
+## Stage 5 - SQL analysis
+**What:** answered business questions with SQL (`sql/01_...sql` to `sql/07_...sql` and `notebooks/04_sql_analysis.ipynb`).
+
+**How:** 31 queries, each starting with a `-- QUESTION:` comment, grouped by technique: SELECT/WHERE/ORDER BY, GROUP BY/HAVING,
+joins (incl. LEFT JOIN), subqueries, CTEs, window functions (LAG, running SUM, RANK, ROW_NUMBER with PARTITION BY) and aggregations.
+The notebook reads the `.sql` files and runs them through SQLAlchemy, so the SQL shown in the repo is exactly what ran.
+Revenue = price + freight of delivered orders; a real customer = `customer_unique_id`.
+
+**Key results:**
+- About 96.5k delivered orders, ~R$15.4M revenue, average order value ~R$160, average review score 4.09.
+- Revenue peaked in November 2017 (Black Friday, +54% vs October). Top categories: health_beauty, watches_gifts, bed_bath_table; the top 10 hold ~62% of revenue.
+- SP, RJ and MG bring most revenue; SP alone has ~40k of 96k customers.
+- Delayed orders average a review score of 2.57 vs 4.29 for on-time orders.
+- Only 2,997 of 96,096 customers (3%) ordered more than once. Credit card carries 78% of the money.
+- Lowest on-time delivery rates: Maranhao (80%), Ceara (85%), Bahia (86%).
+
 # Setup and run
 
 ```bash
@@ -177,8 +200,11 @@ copy .env.example .env          # Mac/Linux: cp .env.example .env
 
 # 6. Run notebooks 01-03 (they create data/cleaned/), then create the tables and load the data
 python scripts/load_to_database.py
+
+# 7. Run the SQL analysis
+jupyter lab                     # open notebooks/04_sql_analysis.ipynb
 ```
-Make sure the MySQL server is running first. The script prints `Using database: MySQL` when the connection works.
+Make sure the MySQL server is running first. The loader prints `Using database: MySQL` when the connection works.
 
 
 ## Author
