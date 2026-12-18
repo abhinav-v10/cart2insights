@@ -57,7 +57,6 @@ h1 { border-bottom: 3px solid #f97316; padding-bottom: 6px; }
     margin-bottom: 14px;
     border-bottom: 1px solid #f97316;
 }
-.brand-crown { font-size: 30px; line-height: 1; }
 .brand-name {
     font-family: 'Cinzel', Georgia, serif !important;
     font-size: 21px;
