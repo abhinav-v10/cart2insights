@@ -135,7 +135,6 @@ h1 { border-bottom: 3px solid #f97316; padding-bottom: 6px; }
 
 BRAND_HTML = """
 <div class="brand-box">
-    <div class="brand-crown">&#9818;</div>
     <div class="brand-name">CART2INSIGHTS</div>
     <div class="brand-tagline">E-Commerce Analytics</div>
 </div>
