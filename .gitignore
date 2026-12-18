@@ -1,0 +1,13 @@
+﻿# Data (large, never pushed)
+data/raw/
+data/cleaned/
+
+# Secrets
+.env
+
+# Python / Jupyter
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
