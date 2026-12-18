@@ -16,7 +16,7 @@ statistically and present the results in a dashboard.
 
 - [x] Stage 1: Data understanding, data dictionary and ER diagram
 - [x] Stage 2: Data quality analysis
-- [ ] Stage 3: Data cleaning
+- [x] Stage 3: Data cleaning
 - [ ] Stage 4: MySQL database (SQLAlchemy) - schema and data loading
 - [ ] Stage 5: SQL analysis
 - [ ] Stage 6: Feature engineering
@@ -111,6 +111,29 @@ issue -> decision table that drives the cleaning stage.
 - Outliers: price (7.5%), freight (10.8%) and weight are right-skewed - real values, kept. Median delivery time is 10 days (max 209).
 - All foreign keys between the core tables are intact (0 orphans).
 
+## Stage 3 - Data cleaning
+**What:** cleaned all 9 tables and saved them to `data/cleaned/` (`notebooks/03_data_cleaning.ipynb`, files not pushed).
+
+**How:** one small function per table (`clean_orders`, `clean_products`, ...), each explained in a markdown cell before it.
+A validation cell re-checks primary-key uniqueness, foreign-key orphans and impossible dates with `assert` statements.
+
+| Problem | Decision |
+|---|---|
+| Dates stored as text | converted to datetime |
+| 6 non-delivered orders with a delivery date, 166 carrier dates before purchase | set to NULL (impossible) |
+| Unfinished orders without delivery dates | kept as NULL (real) |
+| Several reviews for one order, repeated `review_id` | keep the latest review per order |
+| 3 `not_defined` payments, 2 with 0 installments | dropped |
+| 610 products without category | category `unknown`, numeric gaps filled with the median |
+| Misspelled `lenght` columns | renamed to `length`; English category name added |
+| Geolocation: 1,000,163 rows, 261k duplicates, 42 outside Brazil | one row per zip code (19k rows) |
+| Messy seller cities (`sp / sp`, numbers) | lower-cased, text before `/` or `,`, numbers -> `unknown` |
+| Price / freight / weight outliers | kept (real values) |
+| `purchase_month` added to orders | simple monthly trends in SQL |
+
+**Key results:** orders 99,441 (unchanged), payments 103,886 -> 103,881, reviews 99,224 -> 98,673 (one per order),
+geolocation 1,000,163 -> 19,010 zip rows. All primary keys unique and all foreign keys intact, so the data loads into MySQL with constraints.
+
 # Setup and run
 
 ```bash
@@ -128,9 +151,9 @@ pip install -r requirements.txt
 # 4. Put the 9 raw CSV files in data/raw/
 ```
 ```bash
-# 5. Open the notebooks
+# 5. Run the notebooks in order (they read data/raw and write data/cleaned)
 jupyter lab
-# Run notebooks 01 and 02 from top to bottom
+# notebooks/01_data_understanding.ipynb  ->  02_data_quality_analysis.ipynb  ->  03_data_cleaning.ipynb
 ```
 
 

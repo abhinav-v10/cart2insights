@@ -61,7 +61,7 @@ source columns, `product_name_lenght` and `product_description_lenght`, are rena
 | Column | Type | Key | Meaning |
 |---|---|---|---|
 | product_id | text | PK | Unique product id |
-| product_category_name | text | logical FK -> category_translation | Category in Portuguese |
+| product_category_name | text | FK -> category_translation | Category in Portuguese |
 | product_name_length | float | | Number of characters in the product name (renamed from `lenght`) |
 | product_description_length | float | | Number of characters in the description (renamed from `lenght`) |
 | product_photos_qty | float | | Number of photos |
@@ -84,7 +84,7 @@ source columns, `product_name_lenght` and `product_description_lenght`, are rena
 | geolocation_lat / geolocation_lng | float | | Latitude / longitude (averaged per zip after cleaning) |
 | geolocation_city / geolocation_state | text | | City / state |
 
-## category_translation (71 rows)
+## category_translation (71 rows raw, 74 after cleaning adds pc_gamer, portable kitchen and `unknown`)
 | Column | Type | Key | Meaning |
 |---|---|---|---|
 | product_category_name | text | PK | Portuguese category name |
@@ -94,6 +94,7 @@ source columns, `product_name_lenght` and `product_description_lenght`, are rena
 - customers 1 --- N orders
 - orders 1 --- N order_items, order_payments; orders 1 --- 1 order_reviews (after cleaning)
 - products 1 --- N order_items; sellers 1 --- N order_items
-- category_translation 1 --- N products, geolocation 1 --- N customers/sellers (logical only, not enforced)
+- category_translation 1 --- N products (enforced after cleaning added 3 missing categories)
+- geolocation 1 --- N customers/sellers (logical only, not enforced: a few zip codes are missing)
 
 ER diagram: `er_diagram.png`
